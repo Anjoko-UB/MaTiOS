@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>MaTiOS</title>
+<meta name="claude:search" content="Interaktiver Prototyp eines fiktiven Smartphone-Betriebssystems namens MaTiOS, gemischt aus iOS und One UI. Man entsperrt den Sperrbildschirm, öffnet Apps wie Einstellungen, Nachrichten, Rechner und Notizen und zieht das Kontrollzentrum herunter. Dunkles Teal-Design mit Bernstein-Akzent.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0e1517;--ink:#e8eeee;--mut:#8a9a9c;box-sizing:border-box}
+@media (prefers-color-scheme:light){:root{--bg:#dfe7e6;--ink:#14201f;--mut:#51615f}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#phone{width:min(100vw,390px);height:min(100vh,844px);height:min(100dvh,844px);background:#000;border-radius:44px;padding:10px;box-shadow:0 30px 80px #0006}
+@media(max-width:430px){#phone{border-radius:0;padding:0;width:100vw;height:100dvh}#screen{border-radius:0!important}}
+#screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;color:#fff;
+--card:rgba(255,255,255,.14);--sheet:#101a1c;--sheetink:#eaf2f2;--line:rgba(255,255,255,.1);--acc:#ffb547;
+background:radial-gradient(120% 70% at 15% 0%,#1d6f78 0%,transparent 60%),radial-gradient(90% 60% at 100% 45%,#5b3f9a 0%,transparent 65%),radial-gradient(100% 60% at 30% 100%,#e0753f 0%,transparent 60%),#0d2227;transition:filter .3s}
+#screen.light{--sheet:#f2f6f5;--sheetink:#14201f;--line:rgba(0,0,0,.08)}
+.layer{position:absolute;inset:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#sb{position:absolute;top:0;left:0;right:0;height:52px;display:flex;justify-content:space-between;align-items:center;padding:10px 30px 0 34px;font-size:15.5px;font-weight:600;letter-spacing:-.2px;z-index:50;pointer-events:none}
+#sb.dk{color:var(--sheetink)}
+#sb .r{display:flex;gap:6px;align-items:center}#sb svg{display:block}
+#cam{position:absolute;top:11px;left:50%;width:100px;height:30px;margin-left:-50px;border-radius:15px;background:#000;z-index:61;cursor:pointer;overflow:hidden;box-shadow:0 0 0 1px #ffffff10;transition:all .4s cubic-bezier(.3,1.3,.5,1)}
+#cam.x{width:340px;height:78px;margin-left:-170px;border-radius:39px}
+#ci{display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 24px;font-size:13px;opacity:0;transition:opacity .2s}#cam.x #ci{opacity:1}
+#sbtop{position:absolute;top:0;left:0;right:0;height:34px;z-index:60}
+#intro{position:absolute;inset:0;z-index:200;background:#000;color:#fff;transition:opacity .7s}
+#info,#boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 30px}
+#boot{display:none}
+#info{animation:fi 1s ease both}@keyframes fi{from{opacity:0;transform:translateY(14px)}}
+.lg{width:44px;height:44px;margin-bottom:22px}
+#boot .lg{width:84px;height:84px;margin:0;animation:fi 1.2s ease both}
+#info h1{font-size:30px;font-weight:300;letter-spacing:6px;margin-bottom:6px}
+#info .by{color:#ffb547;font-size:15px;margin-bottom:26px}
+#info p{font-size:15px;line-height:1.55;color:#b9c4c5;margin-bottom:14px;max-width:290px}
+#info .tag{display:inline-block;border:1px solid #ffffff30;border-radius:20px;padding:5px 14px;font-size:12px;color:#8a9a9c;margin:6px 0 28px}
+#go{border:0;border-radius:28px;background:#ffb547;color:#2a1a00;font:inherit;font-size:17px;font-weight:600;padding:15px 34px;cursor:pointer;transition:transform .15s}
+#go:active{transform:scale(.95)}
+.pb{position:absolute;bottom:110px;left:50%;width:150px;margin-left:-75px;height:3px;border-radius:2px;background:#333;overflow:hidden}
+#pf{height:100%;width:0;background:#fff;border-radius:2px}
+/* lock */
+#lock{z-index:20;text-align:center;padding-top:90px}
+#lock .t{font-size:92px;font-weight:300;letter-spacing:-3px;line-height:1}
+#lock .d{margin-top:6px;font-size:18px;opacity:.85}
+#lock .n{position:absolute;left:16px;right:16px;bottom:120px;background:var(--card);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:26px;padding:14px 16px;text-align:left;font-size:14px}
+#lock .n b{display:block;margin-bottom:2px}
+#lock .h{position:absolute;bottom:34px;left:0;right:0;font-size:13px;opacity:.75}
+#lock.up{transform:translateY(-100%)}
+/* home */
+#home{z-index:10;padding:66px 18px 0}
+.wg{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:26px}
+.gl{background:rgba(255,255,255,.13);backdrop-filter:blur(28px) saturate(1.6);-webkit-backdrop-filter:blur(28px) saturate(1.6);border:1px solid #ffffff2e;box-shadow:inset 0 1px 0 #ffffff40,0 10px 30px #0003;border-radius:30px;padding:16px 18px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:transform .15s}.gl:active{transform:scale(.96)}
+.wg .big{font-size:44px;font-weight:300;letter-spacing:-1px}
+.wg small{opacity:.8;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 8px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;cursor:pointer;border:0;background:none;color:#fff;font-family:inherit}
+.ic{position:relative;width:62px;height:62px;border-radius:22px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #ffffff26,inset 0 -8px 14px #0002,0 8px 18px #0004;transition:transform .15s}
+.ic::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#ffffff48,transparent 48%);pointer-events:none}
+.app{text-shadow:0 1px 6px #0006;font-weight:500}
+.app:active .ic{transform:scale(.88)}
+#dock{position:absolute;left:14px;right:14px;bottom:30px;height:88px;border-radius:36px;background:rgba(255,255,255,.13);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);border:1px solid #ffffff2e;box-shadow:inset 0 1px 0 #ffffff40,0 12px 30px #0004;display:flex;justify-content:space-around;align-items:center}
+#dots{position:absolute;bottom:126px;left:0;right:0;display:flex;justify-content:center;gap:7px}
+#dots span{width:6px;height:6px;border-radius:50%;background:#fff6}#dots span:first-child{background:#fff}
+#home.away{transform:scale(.92);opacity:0;pointer-events:none}
+#nc{z-index:65;background:rgba(10,20,22,.6);backdrop-filter:blur(36px);-webkit-backdrop-filter:blur(36px);transform:translateY(-100%);padding:62px 16px 22px;border-radius:0 0 36px 36px;height:auto;bottom:auto;max-height:82%;overflow:auto;color:#fff}#nc.on{transform:none}
+.nh{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:700;margin-bottom:12px}.nh button{border:0;background:#ffffff22;color:#fff;border-radius:16px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.nt{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.12);border:1px solid #ffffff1f;border-radius:22px;padding:12px 14px;margin-bottom:10px;font-size:14px;line-height:1.35;cursor:pointer}.nt small{opacity:.65;display:block}
+#rs{z-index:35;background:rgba(0,0,0,.55);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);opacity:0;pointer-events:none;padding-top:80px}#rs.on{opacity:1;pointer-events:auto}
+#rc{display:flex;gap:16px;overflow-x:auto;padding:0 60px;height:72%;scroll-snap-type:x mandatory}
+.rc{flex:none;width:250px;border-radius:30px;padding:16px;display:flex;flex-direction:column;position:relative;cursor:pointer;scroll-snap-align:center;box-shadow:inset 0 0 0 1px #ffffff2a,0 14px 30px #0005}
+.rc .x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:0;background:#0004;color:#fff;cursor:pointer}
+#bn{position:absolute;top:58px;left:12px;right:12px;z-index:95;background:rgba(30,40,42,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid #ffffff22;border-radius:24px;padding:12px 16px;font-size:14px;line-height:1.4;transform:translateY(-160px);transition:transform .4s cubic-bezier(.2,1.2,.4,1);cursor:pointer;color:#fff}#bn.on{transform:none}
+/* apps */
+#appl{z-index:30;background:var(--sheet);color:var(--sheetink);transform:scale(.8) translateY(40px);opacity:0;pointer-events:none;border-radius:36px;display:flex;flex-direction:column;padding-top:52px}
+#appl.on{transform:none;opacity:1;pointer-events:auto;border-radius:0}
+.ah{padding:6px 22px 12px;font-size:32px;font-weight:700;letter-spacing:-.5px}
+.ab{flex:1;overflow:auto;padding:0 16px 40px}
+.grp{background:var(--card2,rgba(127,127,127,.12));border-radius:24px;overflow:hidden;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:16px}
+.row:last-child{border:0}.row .ri{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px}
+.row .g{flex:1}.row small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.sw{width:50px;height:30px;border-radius:15px;background:#8884;position:relative;cursor:pointer;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--acc)}.sw.on::after{left:23px}
+/* messages */
+.msg{max-width:78%;padding:10px 15px;border-radius:22px;margin:6px 0;font-size:15.5px;line-height:1.3;animation:p .2s}
+.msg.in{background:rgba(127,127,127,.18);border-bottom-left-radius:6px}
+.msg.out{background:var(--acc);color:#2a1a00;margin-left:auto;border-bottom-right-radius:6px}
+@keyframes p{from{transform:scale(.8);opacity:0}}
+.cmp{display:flex;gap:8px;padding:10px 14px 34px;border-top:1px solid var(--line)}
+.cmp input,.note{flex:1;border:0;outline:0;background:rgba(127,127,127,.15);color:inherit;border-radius:22px;padding:12px 16px;font:inherit;font-size:16px}
+.cmp button{width:44px;border:0;border-radius:50%;background:var(--acc);font-size:18px;cursor:pointer}
+.note{border-radius:24px;width:100%;height:100%;resize:none;line-height:1.5}
+/* calc */
+.calc{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px 40px}
+.disp{text-align:right;font-size:68px;font-weight:300;padding:10px 12px;overflow:hidden;white-space:nowrap}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.keys button{height:68px;border:0;border-radius:34px;font-size:26px;background:rgba(127,127,127,.18);color:inherit;cursor:pointer;font-family:inherit}
+.keys button:active{filter:brightness(1.4)}.keys .op{background:var(--acc);color:#2a1a00}.keys .z{grid-column:span 2;text-align:left;padding-left:28px}
+/* camera */
+.vf{flex:1;margin:0 14px;border-radius:28px;background:linear-gradient(160deg,#274 0,#1b3a4d 50%,#c46a3b 100%);position:relative;overflow:hidden}
+.vf::after{content:"";position:absolute;inset:0;background:linear-gradient(#fff3 1px,transparent 1px) 0 33%/100% 33%,linear-gradient(90deg,#fff3 1px,transparent 1px) 33% 0/33% 100%}
+.shut{width:74px;height:74px;border-radius:50%;border:4px solid #fff;margin:18px auto 40px;background:#fff;box-shadow:inset 0 0 0 4px #000;cursor:pointer}
+.ph{aspect-ratio:1;border:0;border-radius:8px;cursor:pointer}
+.dy{border:0;background:none;color:inherit;height:40px;border-radius:50%;font:inherit;cursor:pointer}.dy.sel{background:var(--acc);color:#2a1a00}
+/* cc */
+#cc{z-index:70;background:rgba(10,20,22,.55);backdrop-filter:blur(36px);-webkit-backdrop-filter:blur(36px);transform:translateY(-100%);padding:56px 18px 20px;border-radius:0 0 36px 36px;height:auto;bottom:auto;color:#fff}
+#cc.on{transform:none}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.tile{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:24px;cursor:pointer;border:0;color:#fff;transition:background .2s}
+.tile.on{background:var(--acc);color:#2a1a00}
+.tl{text-align:center;font-size:11px;margin-top:6px;opacity:.8}
+#grid{align-content:start}
+.sl{height:48px;border-radius:24px;background:rgba(255,255,255,.14);position:relative;overflow:hidden;margin-top:10px}
+.sl div{position:absolute;inset:0 auto 0 0;width:70%;background:#fffd}
+.sl input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+#bar{position:absolute;bottom:8px;left:50%;width:130px;height:5px;margin-left:-65px;border-radius:3px;background:#fff;z-index:80;cursor:pointer}
+#toast{position:absolute;top:64px;left:50%;transform:translate(-50%,-24px);opacity:0;pointer-events:none;white-space:nowrap;background:#000d;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:90;transition:transform .3s,opacity .3s}
+#toast.on{opacity:1}
+#toast.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="phone"><div id="screen">
+<div id="cam"><div id="ci"></div></div>
+<div id="sb"><span id="clk">9:41</span><div class="r"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0114 0M4.2 7a6.2 6.2 0 018.6 0"/><circle cx="8.5" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg><svg width="28" height="13" viewBox="0 0 28 13"><rect x=".5" y=".5" width="24" height="12" rx="4.2" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2.8" fill="currentColor"/><path d="M26 4.5v4c.9-.3 1.6-1.1 1.6-2s-.7-1.7-1.6-2z" fill="currentColor" opacity=".45"/></svg></div></div>
+<div id="sbtop"></div>
+<div id="toast"></div>
+<svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 112 110"><path d="M4 26V108M4 3L81 108M4 26L64 108M109 3V108M109 5L59 73" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<div id="intro">
+ <div id="info">
+  <svg class="lg"><use href="#lg"/></svg>
+  <h1>MaTiOS</h1>
+  <div class="by">gegründet von Angelo Matic</div>
+  <p>Dies ist ein rein visuelles Projekt. Du siehst ein Design-Konzept, kein echtes Betriebssystem.</p>
+  <p>Wir arbeiten aktiv daran, MaTiOS zu einem echten Betriebssystem weiterzuentwickeln.</p>
+  <span class="tag">Version 1.0.2 beta6</span>
+  <button id="go">Verstanden und starten</button>
+ </div>
+ <div id="boot"><svg class="lg"><use href="#lg"/></svg><div class="pb"><div id="pf"></div></div><div style="position:absolute;bottom:60px;font-size:12px;color:#666;letter-spacing:1px">Version 1.0.2 beta6</div></div>
+</div>
+
+<div id="lock" class="layer">
+  <div class="t" id="lt">9:41</div><div class="d" id="ld"></div>
+  <div class="n"><b>Nachrichten</b>Mira: Bist du heute dabei?</div>
+  <div class="h">Nach oben wischen zum Entsperren</div>
+</div>
+
+<div id="home" class="layer away">
+  <div class="wg"><div class="gl" onclick="open_('cal')"><small>Heute</small><div class="big" id="wt">9:41</div><small>Design-Review 10:00</small></div><div class="gl" onclick="open_('wet')"><small>Wetter</small><div style="font-size:36px">☀️</div><div><b style="font-size:24px;font-weight:600">21°</b><small style="display:block">H 21° T 11°</small></div></div></div><div style="display:none"><div style="text-align:right"><div style="font-size:34px">☀️</div><small>21° / 11°</small></div></div>
+  <div style="overflow:hidden"><div id="pgi" style="display:flex;width:200%;transition:transform .35s cubic-bezier(.2,.8,.2,1)"><div class="grid" id="grid" style="width:50%"></div><div style="width:50%;padding:0 2px"><div class="gl" style="min-height:0;padding:4px 18px;margin-bottom:14px;cursor:default"><input id="sq" placeholder="Apps durchsuchen" style="background:none;border:0;outline:0;color:#fff;font:inherit;font-size:17px;padding:12px 0;width:100%"></div><div id="sl2" class="gl" style="min-height:0;padding:4px 14px;cursor:default;max-height:400px;overflow:auto"></div></div></div></div>
+  <div id="dots"><span></span><span></span></div>
+  <div id="dock"></div>
+</div>
+
+<div id="appl" class="layer"><div class="ah" id="at"></div><div id="ac" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>
+
+<div id="rs" class="layer"><div id="rc"></div></div>
+<div id="nc" class="layer"><div class="nh">Mitteilungen<button id="nclr">Alle löschen</button></div><div id="nl"></div></div>
+<div id="bn"></div>
+<div id="cc" class="layer">
+  <div class="tg" id="tg"></div>
+  <div class="sl"><div id="bf"></div><input type="range" min="20" max="100" value="100" id="br"><span style="position:absolute;left:18px;top:12px;color:#123">☀</span></div>
+  <div style="text-align:center;margin-top:14px;font-size:12px;opacity:.6">Nach oben wischen zum Schließen</div>
+</div>
+<div id="bar"></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s),scr=$('#screen');
+const apps=[
+ {n:'Nachrichten',i:'💬',c:'linear-gradient(#5be07f,#1fa855)',a:'msg'},
+ {n:'Kamera',i:'📷',c:'linear-gradient(#555,#222)',a:'cam'},
+ {n:'Rechner',i:'🧮',c:'linear-gradient(#ffb547,#e0753f)',a:'calc'},
+ {n:'Notizen',i:'📝',c:'linear-gradient(#ffe27a,#f2b705)',a:'note'},
+ {n:'Einstellungen',i:'⚙️',c:'linear-gradient(#9aa7ab,#5d6a6e)',a:'set'},
+ {n:'Fotos',i:'🌅',c:'linear-gradient(#ff8fb1,#7a5cff)',a:'foto'},
+ {n:'Musik',i:'🎵',c:'linear-gradient(#ff6a88,#d1203f)',a:'mus'},
+ {n:'Karten',i:'🧭',c:'linear-gradient(#58c4dd,#2a7de1)'},
+ {n:'Wetter',i:'⛅',c:'linear-gradient(#6cc3ff,#2d6bd6)',a:'wet'},
+ {n:'Kalender',i:'📅',c:'linear-gradient(#fff,#ddd)',a:'cal'},
+ {n:'Uhr',i:'⏰',c:'linear-gradient(#333,#111)',a:'clock'},
+ {n:'Store',i:'🛍️',c:'linear-gradient(#7a5cff,#3b2bb5)'}];
+const dock=[{n:'Telefon',i:'📞',c:'linear-gradient(#5be07f,#1fa855)'},{n:'Browser',i:'🌐',c:'linear-gradient(#58c4dd,#2a7de1)'},{n:'Nachrichten',i:'💬',c:'linear-gradient(#ffd36a,#e0753f)',a:'msg'},{n:'Kamera',i:'📷',c:'linear-gradient(#555,#222)',a:'cam'}];
+const S=p=>`<svg viewBox="0 0 24 24" width="31" height="31" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const G={Nachrichten:['<path d="M5 4h14a2 2 0 012 2v9a2 2 0 01-2 2h-8l-5 4v-4H5a2 2 0 01-2-2V6a2 2 0 012-2z" fill="#fff"/>','#6ef0a0,#14a86a'],Kamera:['<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13.5" r="3.5"/>','#59666a,#1b2123'],Rechner:['<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 8h8M8 12h.1M12 12h.1M16 12h.1M8 16h.1M12 16h.1M16 16h.1"/>','#ffc15e,#f0702f'],Notizen:['<path d="M6 3h9l4 4v13a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1zM8 11h8M8 15h6"/>','#ffd24a,#e8890c'],Einstellungen:['<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>','#a9b6ba,#5f6e73'],Fotos:['<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.6"/><path d="M3.5 17l5-4.5 4 3.5 3-2.5 5 4"/>','#ff9ec0,#7b5cff'],Musik:['<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2" fill="#fff"/><circle cx="17" cy="16" r="2" fill="#fff"/>','#ff7a95,#d81f48'],Karten:['<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>','#5fd0e6,#2a74e6'],Wetter:['<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>','#7cc8ff,#2f62d8'],Kalender:['<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/>','#ff7b6b,#e03a4e'],Uhr:['<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','#46535a,#0f1416'],Store:['<path d="M5 8h14l-1 12H6L5 8zM9 8V7a3 3 0 016 0v1"/>','#8a6cff,#3a2fbd'],Telefon:['<path d="M6.5 3.5l3 .5 1 4-2 1.5a11 11 0 005 5l1.5-2 4 1 .5 3a2 2 0 01-2 2A15 15 0 014.5 5.5a2 2 0 012-2z"/>','#6ef0a0,#14a86a'],Browser:['<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>','#5fd0e6,#2a74e6']};
+const btn=x=>{const g=G[x.n];return `<button class="app" data-a="${x.a||''}" data-n="${x.n}"><div class="ic" style="background:linear-gradient(160deg,${g[1]})">${S(g[0])}</div>${x.n}</button>`};
+$('#grid').innerHTML=apps.map(btn).join('');$('#dock').innerHTML=dock.map(x=>btn(x).replace('font-size','x')).join('');
+document.querySelectorAll('#dock .app').forEach(b=>b.style.fontSize='0');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+function tick(){const d=new Date(),t=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});['#clk','#lt','#wt'].forEach(s=>$(s).textContent=t);$('#ld').textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}
+tick();setInterval(tick,10000);
+let state='lock';
+function unlock(){$('#lock').classList.add('up');$('#home').classList.remove('away');state='home';if(!unlock.d){unlock.d=1;setTimeout(()=>ban({n:'Nachrichten',t:'Mira',b:'Läuft MaTiOS bei dir schon?',k:'msg',w:'jetzt'}),7000)}}
+$('#lock').onclick=unlock;
+let ty=null;
+scr.addEventListener('pointerdown',e=>{ty=e.clientY;tx=e.clientX});
+scr.addEventListener('pointerup',e=>{if(ty===null)return;const dy=e.clientY-ty,r=scr.getBoundingClientRect();
+ if(state==='home'&&Math.abs(e.clientX-tx)>60&&Math.abs(dy)<40)page(e.clientX<tx?1:0);
+ else if(state==='lock'&&dy<-50)unlock();
+ else if(ty-r.top<40&&dy>50){if(e.clientX-r.left>r.width/2)cc(true);else nc(true)}
+ else if(dy<-40&&$('#nc').classList.contains('on'))nc(false);
+ else if($('#cc').classList.contains('on')&&dy<-40)cc(false);
+ else if(ty-r.top>r.height-50&&dy<-30){if(state==='app')home();else if(state==='home')rs(true)}
+ ty=null});
+function cc(on){$('#cc').classList.toggle('on',on)}
+$('#bar').onclick=()=>{cc(false);nc(false);if(state==='sw')rs(false);else if(state==='app')home();else if(state==='home'){$('#lock').classList.remove('up');$('#home').classList.add('away');state='lock'}};
+$('#sbtop').onclick=()=>cc(!$('#cc').classList.contains('on'));
+function home(){$('#appl').classList.remove('on');$('#sb').classList.remove('dk');state='home'}
+document.addEventListener('click',e=>{const b=e.target.closest('.app');if(!b)return;
+ if(!b.dataset.a)return toast(b.dataset.n+' ist in dieser Beta noch nicht verfügbar');open_(b.dataset.a)});
+const A={
+ msg:{t:'Nachrichten',h:()=>`<div class="ab" id="ml" style="padding-top:4px"><div class="msg in">Hey! Schon MaTiOS ausprobiert?</div><div class="msg out">Läuft richtig flüssig.</div><div class="msg in">Schreib mir was zurück 😄</div></div><div class="cmp"><input id="mi" placeholder="Nachricht" enterkeyhint="send"><button id="ms">↑</button></div>`,
+  s:()=>{const send=()=>{const v=$('#mi').value.trim();if(!v)return;const l=$('#ml');l.insertAdjacentHTML('beforeend',`<div class="msg out"></div>`);l.lastChild.textContent=v;$('#mi').value='';l.scrollTop=1e5;setTimeout(()=>{l.insertAdjacentHTML('beforeend',`<div class="msg in">${['Klingt gut!','Haha, stimmt.','Erzähl mehr.','Bin gleich da.'][Math.random()*4|0]}</div>`);l.scrollTop=1e5},900)};$('#ms').onclick=send;$('#mi').onkeydown=e=>e.key==='Enter'&&send()}},
+ note:{t:'Notizen',h:()=>`<div class="ab"><textarea class="note" placeholder="Neue Notiz…">Ideen für MaTiOS\n– Kontrollzentrum von oben ziehen\n– Heimtaste unten tippen</textarea></div>`},
+ cam:{t:'Kamera',h:()=>`<div class="vf"></div><div class="shut" id="sh"></div>`,s:()=>{$('#sh').onclick=()=>{$('#screen').style.filter='brightness(2)';setTimeout(()=>{$('#screen').style.filter='';toast('Foto gespeichert')},120)}}},
+ calc:{t:'',h:()=>`<div class="calc"><div class="disp" id="d">0</div><div class="keys">${['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(k=>`<button class="${'÷×−+='.includes(k)?'op':''} ${k==='0'?'z':''}">${k}</button>`).join('')}</div></div>`,
+  s:()=>{let cur='0',acc=null,op=null,fresh=true;const d=$('#d'),f=n=>d.textContent=String(+n.toFixed?+(+n).toPrecision(10):n).replace('.',',');
+   const calc=()=>{const b=parseFloat(cur);if(op==='+')acc+=b;if(op==='−')acc-=b;if(op==='×')acc*=b;if(op==='÷')acc=b?acc/b:NaN;cur=String(acc)};
+   document.querySelectorAll('.keys button').forEach(k=>k.onclick=()=>{const v=k.textContent;
+    if(/\d/.test(v)){cur=fresh||cur==='0'?v:cur+v;fresh=false;d.textContent=cur.replace('.',',')}
+    else if(v==='.'){if(!cur.includes('.'))cur+='.';fresh=false;d.textContent=cur.replace('.',',')}
+    else if(v==='AC'){cur='0';acc=op=null;fresh=true;d.textContent='0'}
+    else if(v==='±'){cur=String(-parseFloat(cur));f(cur)}
+    else if(v==='%'){cur=String(parseFloat(cur)/100);f(cur)}
+    else{if(op&&!fresh)calc();else acc=parseFloat(cur);if(v==='='){op=null}else op=v;fresh=true;f(acc);cur=String(acc)}})}},
+ clock:{t:'Uhr',h:()=>`<div class="calc"><div class="disp" id="sw">00:00,0</div><div class="keys" style="grid-template-columns:1fr 1fr"><button id="s1" class="op">Start</button><button id="s2">Zurücksetzen</button></div></div>`,
+  s:()=>{let t=0,on=false,l=Date.now();const u=()=>{const s=t/1000,m=Math.floor(s/60);$('#sw').textContent=String(m).padStart(2,'0')+':'+(s%60).toFixed(1).padStart(4,'0').replace('.',',')};clearInterval(window.swi);window.swi=setInterval(()=>{if(!$('#sw'))return clearInterval(window.swi);const n=Date.now();if(on)t+=n-l;l=n;u()},100);$('#s1').onclick=()=>{on=!on;l=Date.now();$('#s1').textContent=on?'Stopp':'Start'};$('#s2').onclick=()=>{t=0;u()}}},
+ foto:{t:'Fotos',h:()=>`<div class="ab"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">${[...Array(18)].map((_,i)=>`<button class="ph" style="background:linear-gradient(${i*40}deg,hsl(${i*37%360} 70% 55%),hsl(${(i*37+80)%360} 60% 35%))"></button>`).join('')}</div></div>`,
+  s:()=>document.querySelectorAll('.ph').forEach(p=>p.onclick=()=>{const o=document.createElement('div');o.style.cssText='position:absolute;inset:0;z-index:5;background:'+p.style.background;o.innerHTML='<div style="position:absolute;bottom:60px;width:100%;text-align:center;color:#fff">Tippen zum Schließen</div>';o.onclick=()=>o.remove();$('#appl').appendChild(o)})},
+ mus:{t:'Musik',h:()=>`<div class="ab" style="text-align:center"><div id="cv" style="width:230px;height:230px;margin:10px auto 18px;border-radius:32px;display:grid;place-items:center;font-size:80px;transition:transform .4s">🎵</div><div id="mt" style="font-size:22px;font-weight:700"></div><div id="ma" style="color:var(--mut);margin-bottom:16px"></div><div class="sl" style="background:#8883"><div id="mp" style="width:0;background:var(--acc)"></div></div><div class="keys" style="grid-template-columns:repeat(3,1fr);margin-top:18px"><button id="mb">⏮</button><button id="mm" class="op">▶</button><button id="mn">⏭</button></div></div>`,
+  s:()=>{const T=[['Nachtfahrt','Teal Drive'],['Bernstein','Mira Kess'],['Funkstille','Nord & Sohn'],['Pixelregen','Lumo']];let i=window.mi||0,p=0,on=false;const u=()=>{$('#mt').textContent=T[i][0];$('#ma').textContent=T[i][1];$('#mp').style.width=p+'%';$('#mm').textContent=on?'⏸':'▶';window.mon=on;window.mtl=T[i][0];$('#cv').style.transform=on?'scale(1.05)':'';$('#cv').style.background=`linear-gradient(135deg,hsl(${i*80+330} 80% 60%),hsl(${i*80+40} 70% 40%))`};clearInterval(window.mti);window.mti=setInterval(()=>{if(!$('#mp'))return clearInterval(window.mti);if(on){p+=1.2;if(p>=100){p=0;i=(i+1)%4}u()}},400);$('#mm').onclick=()=>{on=!on;u()};$('#mn').onclick=()=>{i=(i+1)%4;p=0;window.mi=i;u()};$('#mb').onclick=()=>{i=(i+3)%4;p=0;window.mi=i;u()};u()}},
+ wet:{t:'Wetter',h:()=>`<div class="ab"><div style="text-align:center;padding:10px 0 20px"><div style="font-size:80px">☀️</div><div style="font-size:64px;font-weight:300">21°</div><div style="color:var(--mut)">Sonnig · H 21° T 11°</div></div><div class="grp">${[['Mo','⛅',19],['Di','🌧️',15],['Mi','🌧️',14],['Do','⛅',17],['Fr','☀️',20]].map(d=>`<div class="row"><div class="g">${d[0]}</div><span>${d[1]}</span><b style="width:50px;text-align:right">${d[2]}°</b></div>`).join('')}</div></div>`},
+ cal:{t:'Kalender',h:()=>{const d=new Date(),y=d.getFullYear(),m=d.getMonth(),f=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();let c=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<b style="color:var(--mut);font-size:12px">${x}</b>`).join('');for(let i=0;i<f;i++)c+='<i></i>';for(let i=1;i<=n;i++)c+=`<button class="dy${i===d.getDate()?' sel':''}" data-d="${i}">${i}</button>`;return `<div class="ab"><div style="font-size:18px;margin-bottom:10px">${d.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center">${c}</div><div id="ev" style="margin-top:18px"></div><div class="cmp" style="padding:10px 0"><input id="ei" placeholder="Termin hinzufügen"><button id="eb">+</button></div></div>`},
+  s:()=>{let sel=new Date().getDate();const E=A.cal.E||(A.cal.E={[sel]:['Design-Review 10:00']});const r=()=>{const ev=$('#ev');ev.innerHTML='<b>Termine am '+sel+'.</b>';(E[sel]||[]).forEach(t=>{const x=document.createElement('div');x.className='row';x.textContent='• '+t;ev.appendChild(x)})};document.querySelectorAll('.dy').forEach(b=>b.onclick=()=>{document.querySelectorAll('.dy').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.d;r()});$('#eb').onclick=()=>{const v=$('#ei').value.trim();if(!v)return;(E[sel]=E[sel]||[]).push(v);$('#ei').value='';r()};r()}},
+ set:{t:'Einstellungen',h:()=>{const r=(i,c,t,s,k)=>`<div class="row"><div class="ri" style="background:${c}">${i}</div><div class="g">${t}${s?`<small>${s}</small>`:''}</div>${k?`<div class="sw ${k[0]?'on':''}" data-k="${k[1]}"></div>`:'<span style="color:var(--mut)">›</span>'}</div>`;
+  return `<div class="ab"><div class="grp">${r('✈️','#ff9f0a','Flugmodus','',[0,'air'])}${r('📶','#30a2ff','WLAN','MaTi-Home',[1,'wifi'])}${r('🔵','#2d6bd6','Bluetooth','',[1,'bt'])}</div><div class="grp">${r('🌙','#5b3f9a','Dunkler Modus','Hell oder dunkel für Menüs',[1,'dark'])}${r('🔔','#e0453f','Mitteilungen','')}${r('🎨','#1fa855','Hintergrund & Stil','')}</div><div class="grp">${r('🔒','#5d6a6e','Sperrbildschirm','')}${r('🔋','#2eb85c','Akku','82 %')}${r('ℹ️','#888','Über das Gerät','MaTiOS 1.0.2 beta6 · Build 2612')}</div></div>`},
+  s:()=>document.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{s.classList.toggle('on');if(s.dataset.k==='dark'){scr.classList.toggle('light',!s.classList.contains('on'));syncDk()}})}
+};
+function syncDk(){}
+function open_(k){const a=A[k];state='app';nc(false);cc(false);$('#rs').classList.remove('on');recent=[k,...recent.filter(x=>x!==k)].slice(0,6);$('#at').textContent=a.t;$('#at').style.display=a.t?'':'none';$('#ac').innerHTML=a.h();a.s&&a.s();$('#appl').classList.add('on');$('#sb').classList.add('dk');
+ const dark=!scr.classList.contains('light');$('#sb').style.color=k==='cam'?'#fff':'';if(k==='cam'){$('#appl').style.background='#000';$('#appl').style.color='#fff'}else{$('#appl').style.background='';$('#appl').style.color=''}}
+const tiles=[['📶','WLAN',1],['🔵','Bluetooth',1],['✈️','Flug',0],['🔦','Licht',0],['🌙','Ruhe',0],['🔕','Stumm',0],['🔄','Drehen',1],['📍','Ort',1]];
+$('#tg').innerHTML=tiles.map(t=>`<div><button class="tile ${t[2]?'on':''}">${t[0]}</button><div class="tl">${t[1]}</div></div>`).join('');
+document.querySelectorAll('.tile').forEach((t,i)=>t.onclick=()=>{t.classList.toggle('on');toast(tiles[i][1]+(t.classList.contains('on')?' an':' aus'))});
+$('#br').oninput=e=>{$('#bf').style.width=e.target.value+'%';scr.style.filter=`brightness(${.4+e.target.value/100*.6})`};
+$('#go').onclick=()=>{$('#info').style.display='none';$('#boot').style.display='flex';const t0=performance.now(),D=4800;(function f(n){const p=Math.min(1,(n-t0)/D);$('#pf').style.width=(p*p*(3-2*p)*100)+'%';if(p<1)requestAnimationFrame(f);else setTimeout(()=>{$('#intro').style.opacity=0;setTimeout(()=>$('#intro').remove(),750)},300)})(t0)};
+let tx=0,recent=[];
+const AN={msg:'Nachrichten',cam:'Kamera',calc:'Rechner',note:'Notizen',set:'Einstellungen',foto:'Fotos',mus:'Musik',wet:'Wetter',cal:'Kalender',clock:'Uhr'};
+let N=[{n:'Nachrichten',t:'Mira',b:'Bist du heute dabei?',k:'msg',w:'vor 5 Min.'},{n:'Kalender',t:'Design-Review',b:'Heute um 10:00',k:'cal',w:'vor 1 Std.'},{n:'Einstellungen',t:'Systemupdate',b:'MaTiOS 1.0.2 beta6 wurde installiert',k:'set',w:'gestern'}];
+const sm=(n,s)=>S(G[n][0]).replace('width="31" height="31"','width="'+s+'" height="'+s+'"');
+function nc(on){$('#nc').classList.toggle('on',on);if(on){cc(false);rn()}}
+function rn(){const l=$('#nl');l.innerHTML='';if(!N.length){l.innerHTML='<div style="text-align:center;opacity:.6;padding:30px">Keine Mitteilungen</div>';return}N.forEach((m,i)=>{const d=document.createElement('div');d.className='nt';d.innerHTML=`<div class='ic' style='width:40px;height:40px;border-radius:14px;flex:none;background:linear-gradient(160deg,${G[m.n][1]})'>${sm(m.n,22)}</div><div><b>${m.n} · ${m.t}</b>${m.b}<small>${m.w}</small></div>`;d.onclick=()=>{N.splice(i,1);nc(false);open_(m.k)};l.appendChild(d)})}
+$('#nclr').onclick=()=>{N=[];rn()};
+function ban(m){N.unshift(m);const b=$('#bn');b.innerHTML=`<b>${m.n}</b> · ${m.t}<br>${m.b}`;b.onclick=()=>{N=N.filter(x=>x!==m);b.classList.remove('on');open_(m.k)};b.classList.add('on');clearTimeout(ban.t);ban.t=setTimeout(()=>b.classList.remove('on'),4500)}
+const cam=$('#cam');cam.onclick=()=>{const x=cam.classList.toggle('x');$('#ci').innerHTML=x?`<b>MaTiOS</b><span>${window.mon?'♪ '+window.mtl:'Akku 82 % · 5G'}</span><b>${$('#clk').textContent}</b>`:''};
+function rs(on){$('#rs').classList.toggle('on',on);if(!on){if(state==='sw')state='home';return}state='sw';const c=$('#rc');c.innerHTML='';if(!recent.length){c.innerHTML='<div style="margin:auto;opacity:.6">Keine zuletzt verwendeten Apps</div>';return}recent.forEach(k=>{const n=AN[k],d=document.createElement('div');d.className='rc';d.style.background=`linear-gradient(160deg,${G[n][1]})`;d.innerHTML=`<button class='x'>✕</button><div style='font-size:15px;font-weight:600'>${n}</div><div style='margin:auto'>${sm(n,84)}</div>`;d.onclick=()=>open_(k);d.querySelector('.x').onclick=e=>{e.stopPropagation();recent=recent.filter(x=>x!==k);rs(true)};c.appendChild(d)})}
+function page(n){$('#pgi').style.transform=`translateX(${-n*50}%)`;[...$('#dots').children].forEach((d,i)=>d.style.background=i===n?'#fff':'#fff6')}
+function srch(){const q=$('#sq').value.toLowerCase(),l=$('#sl2');l.innerHTML='';[...apps,...dock.filter(d=>!d.a)].filter(a=>a.n.toLowerCase().includes(q)).forEach(a=>{const d=document.createElement('div');d.className='row';d.style.cursor='pointer';d.innerHTML=`<div class='ic' style='width:40px;height:40px;border-radius:14px;flex:none;background:linear-gradient(160deg,${G[a.n][1]})'>${sm(a.n,22)}</div><div class='g'>${a.n}</div>`;d.onclick=()=>a.a?open_(a.a):toast(a.n+' ist in dieser Beta noch nicht verfügbar');l.appendChild(d)})}
+$('#sq').oninput=srch;srch();
+const sc=(p,s=22)=>`<svg viewBox='0 0 24 24' width='${s}' height='${s}' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'>${p}</svg>`;
+const sv=(p,s)=>sc(p,s).replace(/currentColor/g,'#fff');
+const P={air:`<path d='M21 15.5l-8-4.5V5.5a1.5 1.5 0 00-3 0V11l-8 4.5V17l8-2.3V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-4.3l8 2.3z'/>`,wifi:`<path d='M2.5 9a14 14 0 0119 0M5.6 12.4a9.6 9.6 0 0112.8 0M8.8 15.8a5 5 0 016.4 0'/><circle cx='12' cy='19' r='1' fill='currentColor'/>`,bt:`<path d='M7 7l10 10-5 4V3l5 4L7 17'/>`,moon:`<path d='M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z'/>`,bell:`<path d='M6 17v-6a6 6 0 0112 0v6l1.5 2h-15L6 17zM10 21h4'/>`,bellx:`<path d='M6 17v-6a6 6 0 0112 0v6l1.5 2h-15L6 17zM10 21h4M4 4l16 16'/>`,drop:`<path d='M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z'/>`,lock:`<rect x='5' y='11' width='14' height='10' rx='3'/><path d='M8 11V8a4 4 0 018 0v3'/>`,bat:`<rect x='3' y='7' width='16' height='10' rx='3'/><path d='M21 10.5v3M6.5 12h6'/>`,info:`<circle cx='12' cy='12' r='9'/><path d='M12 11v6M12 7.5v.1'/>`,torch:`<path d='M8 3h8l-1.5 5h-5L8 3zM9.5 8v12a1 1 0 001 1h3a1 1 0 001-1V8'/>`,rot:`<path d='M20 11a8 8 0 00-14-4L4 9M4 4v5h5M4 13a8 8 0 0014 4l2-2M20 20v-5h-5'/>`,pin:`<path d='M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z'/><circle cx='12' cy='10' r='2.5'/>`,sun:`<circle cx='12' cy='12' r='4'/><path d='M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4'/>`,cloud:`<path d='M7 18a4 4 0 010-8 5.5 5.5 0 0110.5 1.5A3.3 3.3 0 0117 18H7z'/>`,rain:`<path d='M7 16a4 4 0 010-8 5.5 5.5 0 0110.5 1.5A3.3 3.3 0 0117 16H7zM8 21l1-2M12 21l1-2M16 21l1-2'/>`,note:`<path d='M9 18V6l10-2v12'/><circle cx='7' cy='18' r='2'/><circle cx='17' cy='16' r='2'/>`,prev:`<path d='M18 5L9 12l9 7V5zM6 5v14' fill='currentColor'/>`,next:`<path d='M6 5l9 7-9 7V5zM18 5v14' fill='currentColor'/>`,play:`<path d='M8 5l11 7-11 7V5z' fill='currentColor'/>`,pause:`<path d='M8 5v14M16 5v14' stroke-width='3.6'/>`,up:`<path d='M12 19V5M6 11l6-6 6 6'/>`};
+A.set.h=()=>{const r=(i,c,t,s,k)=>`<div class='row'><div class='ri' style='background:${c}'>${sv(i,19)}</div><div class='g'>${t}${s?`<small>${s}</small>`:''}</div>${k?`<div class='sw ${k[0]?'on':''}' data-k='${k[1]}'></div>`:`<span style='color:var(--mut)'>›</span>`}</div>`;return `<div class='ab'><div class='grp'>${r(P.air,'#ff9f0a','Flugmodus','',[0,'air'])}${r(P.wifi,'#30a2ff','WLAN','MaTi-Home',[1,'wifi'])}${r(P.bt,'#2d6bd6','Bluetooth','',[1,'bt'])}</div><div class='grp'>${r(P.moon,'#5b3f9a','Dunkler Modus','Hell oder dunkel für Menüs',[!scr.classList.contains('light'),'dark'])}${r(P.bell,'#e0453f','Mitteilungen','')}${r(P.drop,'#1fa855','Hintergrund & Stil','')}</div><div class='grp'>${r(P.lock,'#5d6a6e','Sperrbildschirm','')}${r(P.bat,'#2eb85c','Akku','82 %')}${r(P.info,'#888','Über das Gerät','MaTiOS 1.0.2 beta6 · Build 2612')}</div></div>`};
+A.wet.h=()=>`<div class='ab'><div style='text-align:center;padding:10px 0 20px'><div style='color:var(--acc)'>${sc(P.sun,84)}</div><div style='font-size:64px;font-weight:300'>21°</div><div style='color:var(--mut)'>Sonnig · H 21° T 11°</div></div><div class='grp'>${[['Mo',P.cloud,19],['Di',P.rain,15],['Mi',P.rain,14],['Do',P.cloud,17],['Fr',P.sun,20]].map(d=>`<div class='row'><div class='g'>${d[0]}</div>${sc(d[1],24)}<b style='width:50px;text-align:right'>${d[2]}°</b></div>`).join('')}</div></div>`;
+A.mus.h=()=>`<div class='ab' style='text-align:center'><div id='cv' style='width:230px;height:230px;margin:10px auto 18px;border-radius:32px;display:grid;place-items:center;transition:transform .4s;color:#fff'>${sc(P.note,90)}</div><div id='mt' style='font-size:22px;font-weight:700'></div><div id='ma' style='color:var(--mut);margin-bottom:16px'></div><div class='sl' style='background:#8883'><div id='mp' style='width:0;background:var(--acc)'></div></div><div class='keys' style='grid-template-columns:repeat(3,1fr);margin-top:18px'><button id='mb'>${sc(P.prev,26)}</button><button id='mm' class='op'></button><button id='mn'>${sc(P.next,26)}</button></div></div>`;
+A.mus.s=()=>{const T=[['Nachtfahrt','Teal Drive'],['Bernstein','Mira Kess'],['Funkstille','Nord & Sohn'],['Pixelregen','Lumo']];let i=window.mi||0,p=0,on=false;const u=()=>{$('#mt').textContent=T[i][0];$('#ma').textContent=T[i][1];$('#mp').style.width=p+'%';$('#mm').innerHTML=sc(on?P.pause:P.play,26);window.mon=on;window.mtl=T[i][0];$('#cv').style.transform=on?'scale(1.05)':'';$('#cv').style.background=`linear-gradient(135deg,hsl(${i*80+330} 80% 60%),hsl(${i*80+40} 70% 40%))`};clearInterval(window.mti);window.mti=setInterval(()=>{if(!$('#mp'))return clearInterval(window.mti);if(on){p+=1.2;if(p>=100){p=0;i=(i+1)%4}u()}},400);$('#mm').onclick=()=>{on=!on;u()};$('#mn').onclick=()=>{i=(i+1)%4;p=0;window.mi=i;u()};$('#mb').onclick=()=>{i=(i+3)%4;p=0;window.mi=i;u()};u()};
+const TL=[[P.wifi,'WLAN',1],[P.bt,'Bluetooth',1],[P.air,'Flug',0],[P.torch,'Licht',0],[P.moon,'Ruhe',0],[P.bellx,'Stumm',0],[P.rot,'Drehen',1],[P.pin,'Ort',1]];
+$('#tg').innerHTML=TL.map(t=>`<div><button class='tile ${t[2]?'on':''}'>${sc(t[0],24)}</button><div class='tl'>${t[1]}</div></div>`).join('');
+document.querySelectorAll('.tile').forEach((t,i)=>t.onclick=()=>{t.classList.toggle('on');toast(TL[i][1]+(t.classList.contains('on')?' an':' aus'))});
+document.querySelector('#cc .sl span').innerHTML=sc(P.sun,20);
+{const w=document.querySelectorAll('.wg .gl')[1].children[1];w.style.color='#ffb547';w.innerHTML=sc(P.sun,38)}
+let chat=[['in','Hey! Schon MaTiOS ausprobiert?'],['out','Läuft richtig flüssig.'],['in','Schreib mir was zurück'],['in','Bist du heute dabei?']];
+const bub=(t,x)=>{const l=$('#ml');if(!l)return;const d=document.createElement('div');d.className='msg '+t;d.textContent=x;l.appendChild(d);l.scrollTop=1e5};
+A.msg.h=()=>`<div class='ab' id='ml' style='padding-top:4px'></div><div class='cmp'><input id='mi' placeholder='Nachricht' enterkeyhint='send'><button id='ms' style='color:#2a1a00;display:grid;place-items:center'>${sc(P.up,20)}</button></div>`;
+A.msg.s=()=>{chat.forEach(m=>bub(m[0],m[1]));const send=()=>{const v=$('#mi').value.trim();if(!v)return;chat.push(['out',v]);bub('out',v);$('#mi').value='';setTimeout(()=>{const r=['Klingt gut!','Haha, stimmt.','Erzähl mehr.','Bin gleich da.'][Math.random()*4|0];chat.push(['in',r]);bub('in',r)},900)};$('#ms').onclick=send;$('#mi').onkeydown=e=>e.key==='Enter'&&send()};
+{const ob=ban;ban=m=>{if(m.k==='msg'){chat.push(['in',m.b]);bub('in',m.b)}ob(m)}}
+cam.onclick=()=>{const x=cam.classList.toggle('x');$('#ci').innerHTML=x?`<b>MaTiOS</b><span>${window.mon?window.mtl+' läuft':'Akku 82 % · 5G'}</span><b>${$('#clk').textContent}</b>`:''};
+</script>
+</body>
+</html>
